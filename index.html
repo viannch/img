@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal Hacking Simulation</title>
+    <style>
+        /* Pengaturan dasar untuk gaya terminal */
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+            font-size: 14px;
+        }
+
+        /* Container terminal */
+        #terminal {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Gaya warna kustom */
+        .red {
+            color: #ff0000;
+            font-weight: bold;
+        }
+        
+        .gray {
+            color: #888888;
+        }
+
+        .highlight {
+            background-color: #ffffff;
+            color: #000000;
+            padding: 0 5px;
+            font-weight: bold;
+        }
+
+        /* Animasi kursor berkedip */
+        #cursor {
+            display: inline-block;
+            width: 10px;
+            height: 15px;
+            background-color: #ffffff;
+            animation: blink 1s step-end infinite;
+            vertical-align: bottom;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Logo ASCII */
+        pre {
+            margin: 0 0 20px 0;
+            font-weight: bold;
+        }
+        
+        /* Baris teks */
+        .line {
+            margin-bottom: 5px;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="terminal">
+        <pre id="logo">
+  ____                   _      
+ / ___| ___   ___   __ _| | ___ 
+| |  _ / _ \ / _ \ / _` | |/ _ \
+| |_| | (_) | (_) | (_| | |  __/
+ \____|\___/ \___/ \__, |_|\___|
+                   |___/        
+        </pre>
+        <div id="output"></div>
+        <span id="cursor"></span>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const duration = 25000; // Waktu bruteforce dalam milidetik (25 detik)
+        let bruteForceInterval;
+        let startTime;
+
+        // Teks inisialisasi awal sebelum bruteforce dimulai
+        const initialSequence = [
+            "root@system:~# ./start_exploit.sh",
+            "Initializing bypass protocols...",
+            "Connecting to remote proxy nodes: [192.168.0.12] -> [10.0.0.5] -> [172.16.254.1]",
+            "Target locked: accounts.google.com",
+            "Bypassing SSL encryption...",
+            "<span class='red'>[WARNING] Intrusion detection system triggered at gateway.</span>",
+            "Deploying counter-measures...",
+            "Gateway firewall bypassed successfully.",
+            "Accessing shadow registry...",
+            "Target email found. Commencing brute-force attack..."
+        ];
+
+        // Fungsi untuk scroll otomatis ke bagian bawah terminal
+        function scrollToBottom() {
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        // Fungsi untuk menambahkan teks secara berurutan dengan jeda
+        function appendText(text, delay, callback) {
+            setTimeout(() => {
+                const div = document.createElement('div');
+                div.className = 'line';
+                div.innerHTML = text;
+                output.appendChild(div);
+                scrollToBottom();
+                if (callback) callback();
+            }, delay);
+        }
+
+        // Fungsi untuk membuat teks acak seperti hash atau password
+        function generateRandomHash() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+            let hash = '';
+            for (let i = 0; i < 40; i++) {
+                hash += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return hash;
+        }
+
+        // Fungsi utama loop bruteforce
+        function startBruteForce() {
+            startTime = Date.now();
+            
+            bruteForceInterval = setInterval(() => {
+                // Cek apakah 25 detik sudah berlalu
+                if (Date.now() - startTime >= duration) {
+                    clearInterval(bruteForceInterval);
+                    finishHack();
+                } else {
+                    const hash = generateRandomHash();
+                    const attemptDiv = document.createElement('div');
+                    attemptDiv.className = 'line gray';
+                    attemptDiv.innerHTML = `Testing hash: [${hash}] - <span class="red">FAILED</span>`;
+                    output.appendChild(attemptDiv);
+                    scrollToBottom();
+                }
+            }, 50); // Kecepatan cetak bruteforce (semakin kecil semakin cepat)
+        }
+
+        // Fungsi eksekusi berhasil setelah waktu habis
+        function finishHack() {
+            setTimeout(() => {
+                const divWarning = document.createElement('div');
+                divWarning.className = 'line';
+                divWarning.innerHTML = "<br><span class='red'>[CRITICAL WARNING] Admin activity detected. Trace route initiated by host!</span>";
+                output.appendChild(divWarning);
+                scrollToBottom();
+                
+                setTimeout(() => {
+                    const divSuccess = document.createElement('div');
+                    divSuccess.className = 'line';
+                    divSuccess.innerHTML = `
+                        <br>==================================================<br>
+                        > MATCH FOUND!<br>
+                        > SECURITY PROTOCOL OVERRIDDEN.<br>
+                        > ACCOUNT ACCESS: <span class="highlight">GRANTED</span><br>
+                        ==================================================<br>
+                        root@system:~# _
+                    `;
+                    output.appendChild(divSuccess);
+                    scrollToBottom();
+                    
+                    // Sembunyikan kursor utama karena kursor palsu sudah ada di teks sukses
+                    document.getElementById('cursor').style.display = 'none';
+                }, 1500);
+            }, 500);
+        }
+
+        // Memulai simulasi saat halaman dimuat
+        let currentDelay = 800; // Jeda awal
+        
+        initialSequence.forEach((line, index) => {
+            appendText(line, currentDelay, () => {
+                // Jika ini adalah baris terakhir dari inisialisasi, mulai bruteforce
+                if (index === initialSequence.length - 1) {
+                    setTimeout(startBruteForce, 1000);
+                }
+            });
+            currentDelay += (Math.random() * 600 + 400); // Waktu acak antar baris agar terlihat natural
+        });
+    </script>
+</body>
+</html>
